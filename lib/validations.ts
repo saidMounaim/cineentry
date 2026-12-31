@@ -25,7 +25,7 @@ export const CreateMovieSchema = z.object({
   duration: z.string().min(1, "Duration is required"),
   director: z.string().min(1, "Director is required"),
   releaseDate: z
-    .date()
+    .date("Release date is required")
     .refine((val) => val instanceof Date && !isNaN(val.getTime()), {
       message: "Release date is required",
     }),
@@ -35,9 +35,7 @@ export const CreateMovieSchema = z.object({
 export const CreateShowSchema = z.object({
   movieId: z.string().min(1, "Movie is required"),
   totalSeats: z.coerce.number().min(1, "Total seats is required"),
-  date: z.date().refine((val) => val instanceof Date && !isNaN(val.getTime()), {
-    message: "Release date is required",
-  }),
+  date: z.date("Show date is required"),
   time: z.string().min(1, "Time is required"),
   price: z.coerce.number().min(1, "Price is required"),
 });

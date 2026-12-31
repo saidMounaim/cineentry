@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import Header from "@/components/shared/layout/header";
 
-const poppins = Poppins({
-  weight: ["400", "500", "600", "700"],
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-poppins",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
-  title: "Cineentry",
+  title: "Cineentry: film times and seat booking",
   description:
-    "Online movie ticket booking web app built with Next.js, shadcn/ui, Prisma, and ImageKit.",
+    "See what is showing, pick your seats and keep your tickets in one place.",
 };
 
 export default function RootLayout({
@@ -22,12 +22,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.variable} antialiased`}>
+    <html lang="en" className={archivo.variable}>
+      <body>
         <Header />
-        <div className="min-h-screen bg-gradient-hero">{children}</div>
+        <main className="min-h-[calc(100svh-4rem)]">{children}</main>
 
-        <Toaster richColors />
+        <Toaster richColors theme="dark" />
       </body>
     </html>
   );

@@ -56,7 +56,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
       totalSeats: 0,
       time: "",
       price: 0,
-      date: new Date(),
+      date: undefined,
     },
   });
 
@@ -97,7 +97,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
               <FormLabel>Select Movie</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="bg-background/50">
+                  <SelectTrigger >
                     <SelectValue placeholder="Choose a movie" />
                   </SelectTrigger>
                 </FormControl>
@@ -127,7 +127,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
                   placeholder="120"
                   {...field}
                   value={field.value as string}
-                  className="bg-background/50"
+                  
                 />
               </FormControl>
               <FormMessage />
@@ -147,7 +147,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-full justify-start text-left font-normal bg-background/50",
+                      "w-full justify-start text-left font-normal",
                       !field.value && "text-muted-foreground"
                     )}
                   >
@@ -183,7 +183,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
               <FormLabel>Show Time</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="bg-background/50">
+                  <SelectTrigger >
                     <SelectValue placeholder="Select time slot" />
                   </SelectTrigger>
                 </FormControl>
@@ -209,13 +209,13 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
               <FormLabel>Ticket Price ($)</FormLabel>
               <FormControl>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <DollarSign className="absolute left-3 top-3.5 w-4 h-4 text-muted-foreground" />
                   <Input
                     type="number"
                     placeholder="15.00"
                     {...field}
                     value={field.value as string}
-                    className="pl-10 bg-background/50"
+                    className="pl-10"
                     step="0.50"
                     min="0"
                   />
@@ -229,7 +229,7 @@ const CreateShowForm = ({ movies }: { movies: Movie[] }) => {
         {/* Submit */}
         <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
           <CalendarIcon className="w-4 h-4 mr-2" />
-          {isLoading ? "Scheduling..." : "Accept"}
+          {isLoading ? "Scheduling..." : "Schedule show"}
         </Button>
       </form>
     </Form>

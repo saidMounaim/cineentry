@@ -1,18 +1,16 @@
 "use server";
 
-import { headers } from "next/headers";
-import { auth } from "../auth";
+import { getSession } from "../session";
 import { prisma } from "../prisma";
 import { revalidatePath } from "next/cache";
+import { generateSeats, hasShowStarted } from "../utils";
 
 export const bookTicket = async (
   showId: string,
   seatNumbers: string[],
   pathname: string
 ) => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
 
   if (!session?.user?.id) {
     return {
@@ -21,34 +19,70 @@ export const bookTicket = async (
     };
   }
 
-  const show = await prisma.show.findUnique({
-    where: { id: showId },
-    include: { movie: true },
+  const userId = session.user.id;
+
+  const result = await prisma.$transaction(async (tx) => {
+    // Lock the show so two people booking at once are handled one at a time.
+    await tx.$queryRaw`SELECT "id" FROM "Show" WHERE "id" = ${showId} FOR UPDATE`;
+
+    const show = await tx.show.findUnique({
+      where: { id: showId },
+      include: { tickets: { select: { seatNumber: true } } },
+    });
+
+    if (!show) {
+      return { success: false as const, message: "Show not found" };
+    }
+
+    if (hasShowStarted(show)) {
+      return {
+        success: false as const,
+        message: "Booking has closed for this show",
+      };
+    }
+
+    const seats = [...new Set(seatNumbers)];
+    const validSeats = new Set(generateSeats(show.totalSeats).map((s) => s.id));
+
+    if (seats.length === 0 || seats.some((seat) => !validSeats.has(seat))) {
+      return { success: false as const, message: "Please pick valid seats" };
+    }
+
+    const taken = new Set<string>(
+      show.tickets.flatMap((ticket) => JSON.parse(ticket.seatNumber))
+    );
+    const clashes = seats.filter((seat) => taken.has(seat));
+
+    if (clashes.length > 0) {
+      return {
+        success: false as const,
+        message: `Just taken: ${clashes.join(", ")}. Please pick other seats.`,
+        takenSeats: [...taken],
+      };
+    }
+
+    const ticket = await tx.ticket.create({
+      data: {
+        showId,
+        seatNumber: JSON.stringify(seats),
+        price: show.ticketPrice,
+        userId,
+      },
+    });
+
+    return {
+      success: true as const,
+      message: "Ticket booked successfully",
+      ticket,
+    };
   });
 
-  if (!show) {
-    return {
-      success: false,
-      message: "Show not found",
-    };
+  if (result.success) {
+    revalidatePath(pathname);
+    revalidatePath("/");
   }
 
-  const ticket = await prisma.ticket.create({
-    data: {
-      showId,
-      seatNumber: JSON.stringify(seatNumbers),
-      price: show.ticketPrice,
-      userId: session.user.id,
-    },
-  });
-
-  revalidatePath(pathname);
-
-  return {
-    success: true,
-    message: "Ticket booked successfully",
-    ticket,
-  };
+  return result;
 };
 
 export const getAllBookedTicketsByUserId = async (userId: string) => {
@@ -67,6 +101,12 @@ export const getAllBookedTicketsByUserId = async (userId: string) => {
 };
 
 export const getTicketById = async (ticketId: string) => {
+  const session = await getSession();
+
+  if (!session?.user?.id) {
+    return null;
+  }
+
   const ticket = await prisma.ticket.findUnique({
     where: { id: ticketId },
     include: {
@@ -78,7 +118,7 @@ export const getTicketById = async (ticketId: string) => {
     },
   });
 
-  if (!ticket) {
+  if (!ticket || ticket.userId !== session.user.id) {
     return null;
   }
 
@@ -86,9 +126,7 @@ export const getTicketById = async (ticketId: string) => {
 };
 
 export const deleteTicketById = async (ticketId: string) => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
 
   if (!session?.user?.id) {
     return {
@@ -112,7 +150,8 @@ export const deleteTicketById = async (ticketId: string) => {
     where: { id: ticketId },
   });
 
-  revalidatePath("/my-orders");
+  revalidatePath("/my-tickets");
+  revalidatePath("/");
 
   return {
     success: true,

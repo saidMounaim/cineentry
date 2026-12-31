@@ -13,7 +13,7 @@ const ButtonDownloadTicket = ({ orderId }: { orderId: string }) => {
       onClick={() => downloadTicketPDF(orderId)}
     >
       <Download className="w-4 h-4" />
-      Download Ticket
+      Download
     </Button>
   );
 };

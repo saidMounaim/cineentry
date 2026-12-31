@@ -3,16 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "../prisma";
 import { CreateMovieSchema } from "../validations";
-import { headers } from "next/headers";
-import { auth } from "../auth";
+import { getSession } from "../session";
 import { uploadToImageKit } from "../upload";
+import { hasShowStarted } from "../utils";
 
 export const createMovie = async (formData: FormData) => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
 
-  if (!session?.user?.id) {
+  if (session?.user.role !== "admin") {
     return {
       error: "Unauthorized",
     };
@@ -81,4 +79,29 @@ export const getMovieById = async (id: string) => {
   });
 
   return movie;
+};
+
+export const getProgramme = async () => {
+  const movies = await prisma.movie.findMany({
+    orderBy: { releaseDate: "desc" },
+    include: {
+      show: {
+        orderBy: [{ showDate: "asc" }, { showTime: "asc" }],
+        include: { tickets: { select: { seatNumber: true } } },
+      },
+    },
+  });
+
+  return movies.map(({ show, ...movie }) => ({
+    ...movie,
+    shows: show.filter((s) => !hasShowStarted(s)).map(({ tickets, ...s }) => ({
+      id: s.id,
+      showDate: s.showDate,
+      showTime: s.showTime,
+      ticketPrice: s.ticketPrice,
+      soldOut:
+        tickets.reduce((n, t) => n + JSON.parse(t.seatNumber).length, 0) >=
+        s.totalSeats,
+    })),
+  }));
 };

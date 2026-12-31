@@ -9,12 +9,12 @@ import { toast } from "sonner";
 const ButtonDeleteTicket = ({ orderId }: { orderId: string }) => {
   const [loading, setLoading] = useState(false);
   const handleDelete = async () => {
-    setLoading(true);
     if (
       confirm(
         "Are you sure you want to delete this ticket? This action cannot be undone."
       )
     ) {
+      setLoading(true);
       try {
         const response = await deleteTicketById(orderId);
         if (response.success) {
@@ -35,12 +35,11 @@ const ButtonDeleteTicket = ({ orderId }: { orderId: string }) => {
     <Button
       variant="destructive"
       size="sm"
-      className="ml-2"
       onClick={() => handleDelete()}
       disabled={loading}
     >
       <Trash className="w-4 h-4" />
-      Delete ticket
+      Delete
     </Button>
   );
 };

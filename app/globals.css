@@ -2,136 +2,164 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Design tokens. All colours are HSL triplets.
+   The room is oxblood velvet, the type is screen-lit cream, and anything
+   you can hold (tickets) is paper: see .paper below. */
 
 @layer base {
   :root {
-    /* Cinema-inspired color palette */
-    --background: 220 15% 8%;
-    --foreground: 210 40% 98%;
+    --background: 352 48% 8%;
+    --foreground: 36 48% 91%;
 
-    --card: 220 15% 12%;
-    --card-foreground: 210 40% 98%;
+    --card: 352 40% 11%;
+    --card-foreground: 36 48% 91%;
 
-    --popover: 220 15% 12%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 352 38% 13%;
+    --popover-foreground: 36 48% 91%;
 
-    /* Golden ticket accent */
-    --primary: 45 100% 62%;
-    --primary-foreground: 220 15% 8%;
+    --primary: 36 52% 88%;
+    --primary-foreground: 352 48% 10%;
 
-    /* Deep red cinema seats */
-    --secondary: 0 65% 55%;
-    --secondary-foreground: 210 40% 98%;
+    /* Seat red: selection only */
+    --secondary: 8 84% 60%;
+    --secondary-foreground: 352 60% 8%;
 
-    /* Subtle grays */
-    --muted: 220 15% 18%;
-    --muted-foreground: 220 10% 65%;
+    --muted: 352 30% 16%;
+    --muted-foreground: 20 18% 70%;
 
-    /* Electric blue accent */
-    --accent: 200 100% 65%;
-    --accent-foreground: 220 15% 8%;
+    --accent: 352 32% 20%;
+    --accent-foreground: 36 48% 91%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 4 80% 66%;
+    --destructive-foreground: 352 60% 8%;
 
-    --border: 220 15% 20%;
-    --input: 220 15% 16%;
-    --ring: 45 100% 62%;
+    --border: 352 26% 22%;
+    --input: 352 22% 32%;
+    --ring: 36 52% 88%;
 
-    --radius: 0.75rem;
-
-    /* Custom cinema gradients */
-    --gradient-primary: linear-gradient(
-      135deg,
-      hsl(45 100% 62%),
-      hsl(35 100% 58%)
-    );
-    --gradient-hero: linear-gradient(135deg, hsl(220 15% 8%), hsl(220 25% 15%));
-    --gradient-card: linear-gradient(
-      135deg,
-      hsl(220 15% 12%),
-      hsl(220 20% 16%)
-    );
-    --gradient-accent: linear-gradient(
-      135deg,
-      hsl(200 100% 65%),
-      hsl(210 100% 60%)
-    );
-
-    /* Elegant shadows */
-    --shadow-elegant: 0 20px 40px -10px hsl(220 15% 4% / 0.4);
-    --shadow-glow: 0 0 30px hsl(45 100% 62% / 0.3);
-    --shadow-card: 0 8px 32px hsl(220 15% 4% / 0.3);
-
-    /* Smooth transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --radius: 0.5rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  html,
+  body {
+    background: hsl(var(--background));
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  ::selection {
+    background: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Condensed cut of Archivo, like the billing block on a film poster */
+  .display {
+    font-stretch: 62%;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    word-spacing: 0.08em;
+    text-wrap: balance;
+  }
+
+  /* Re-maps the tokens so any component placed on a ticket reads as ink on paper */
+  .paper {
+    --background: 36 52% 88%;
+    --foreground: 352 48% 12%;
+    --muted-foreground: 352 18% 34%;
+    --border: 352 18% 68%;
+    --primary: 352 48% 12%;
+    --primary-foreground: 36 52% 92%;
+    --accent: 36 38% 80%;
+    --accent-foreground: 352 48% 12%;
+    --destructive: 2 70% 38%;
+    --ring: 352 48% 12%;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* Punched notches where the stub tears off. --tear is the distance from the
+     bottom edge (tickets that tear across) or right edge (.ticket-wide). */
+  .ticket {
+    --tear: 11rem;
+    --notch: 0.7rem;
+    border-radius: var(--radius);
+    mask:
+      radial-gradient(circle var(--notch) at 0 calc(100% - var(--tear)), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% calc(100% - var(--tear)), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  @media (min-width: 768px) {
+    .ticket-wide {
+      mask:
+        radial-gradient(circle var(--notch) at calc(100% - var(--tear)) 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at calc(100% - var(--tear)) 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat;
+    }
+  }
+
+  /* Row letter, then 3 seats, aisle, 6 seats, aisle, 3 seats */
+  .seat-row {
+    --aisle: 0.5rem;
+    display: grid;
+    grid-template-columns:
+      1rem repeat(3, minmax(0, 1fr)) var(--aisle) repeat(6, minmax(0, 1fr))
+      var(--aisle) repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .seat-row {
+      --aisle: 1.25rem;
+      gap: 0.5rem;
+    }
+  }
+
+  .queue-stage {
+    container-type: size;
+    touch-action: pan-y;
+  }
+
+  .queue-poster {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 80cqh;
+    aspect-ratio: 2 / 3;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+
+  .queue-poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    background: hsl(var(--background));
+    opacity: var(--dim, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

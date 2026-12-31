@@ -1,9 +1,27 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { format } from "date-fns";
 import { getTicketById } from "./actions/ticket.actions";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+export function formatShowDate(date: Date) {
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return format(date, sameYear ? "EEE d MMM" : "EEE d MMM yyyy");
+}
+
+/** Shows store the day and the "HH:mm" start separately; this joins them. */
+export function hasShowStarted(show: { showDate: Date; showTime: string }) {
+  const [hours, minutes] = show.showTime.split(":").map(Number);
+  const start = new Date(show.showDate);
+  start.setHours(hours, minutes, 0, 0);
+  return start.getTime() <= Date.now();
+}
+
+export function formatPrice(amount: number) {
+  return `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
 }
 
 export function getUserInitials(name: string = "") {

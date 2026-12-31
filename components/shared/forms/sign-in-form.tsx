@@ -74,12 +74,12 @@ const SignInForm = () => {
             <FormItem className="space-y-2">
               <FormLabel>Email Address</FormLabel>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-3.5 w-4 h-4 text-muted-foreground" />
                 <FormControl>
                   <Input
                     type="email"
                     placeholder="Enter your email"
-                    className="pl-10 bg-background/50"
+                    className="pl-10"
                     {...field}
                   />
                 </FormControl>
@@ -96,19 +96,19 @@ const SignInForm = () => {
             <FormItem className="space-y-2">
               <FormLabel>Password</FormLabel>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-3.5 w-4 h-4 text-muted-foreground" />
                 <FormControl>
                   <Input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    className="pl-10 pr-10 bg-background/50"
+                    className="pl-10 pr-10"
                     {...field}
                   />
                 </FormControl>
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-3 top-3.5 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -140,12 +140,6 @@ const SignInForm = () => {
               </FormItem>
             )}
           />
-          <Link
-            href="/forgot-password"
-            className="text-sm text-primary hover:underline"
-          >
-            Forgot password?
-          </Link>
         </div>
 
         <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
@@ -158,7 +152,7 @@ const SignInForm = () => {
           </span>
           <Link
             href="/sign-up"
-            className="text-primary hover:underline font-medium"
+            className="text-foreground underline underline-offset-4 font-medium"
           >
             Sign up
           </Link>

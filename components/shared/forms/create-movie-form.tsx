@@ -166,7 +166,7 @@ const CreateMovieForm = () => {
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-full justify-start text-left font-normal bg-background/50",
+                      "w-full justify-start text-left font-normal",
                       !field.value && "text-muted-foreground"
                     )}
                   >

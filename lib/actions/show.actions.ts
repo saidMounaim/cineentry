@@ -3,8 +3,17 @@
 import { prisma } from "@/lib/prisma";
 import { CreateShowSchema } from "../validations";
 import { revalidatePath } from "next/cache";
+import { isAdmin } from "../session";
+import { hasShowStarted } from "../utils";
 
 export const createShow = async (formData: FormData) => {
+  if (!(await isAdmin())) {
+    return {
+      success: false,
+      message: "Only admins can schedule shows",
+    };
+  }
+
   const validatedFields = CreateShowSchema.safeParse({
     movieId: formData.get("movieId"),
     totalSeats: formData.get("totalSeats"),
@@ -22,6 +31,13 @@ export const createShow = async (formData: FormData) => {
   }
 
   const { movieId, totalSeats, date, time, price } = validatedFields.data;
+
+  if (hasShowStarted({ showDate: date, showTime: time })) {
+    return {
+      success: false,
+      message: "Pick a date and time in the future",
+    };
+  }
 
   const existingShow = await prisma.show.findFirst({
     where: {
@@ -68,7 +84,7 @@ export const getShowsByMovieId = async (movieId: string) => {
     },
   });
 
-  return shows.map((show) => {
+  return shows.filter((show) => !hasShowStarted(show)).map((show) => {
     // Count reserved seats
     const reservedSeats = show.tickets
       ? show.tickets.reduce(

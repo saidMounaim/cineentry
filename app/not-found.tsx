@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen">
-      <AlertTriangle className="w-24 h-24 text-primary mb-8 animate-bounce" />
-      <h1 className="text-6xl font-bold mb-4">404</h1>
-      <h2 className="text-2xl mb-8">Oops! Page not found</h2>
-      <p className="text-lg mb-8 text-center max-w-md">
-        {`We couldn't find the page you're looking for. It might have been moved
-        or doesn't exist.`}
+    <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+      <h1 className="display text-7xl lg:text-9xl">Wrong screen</h1>
+      <p className="mt-6 max-w-md text-muted-foreground">
+        {"This page doesn't exist, or the film has left the programme."}
       </p>
-      <Button asChild className="bg-primary">
-        <Link href="/">Go back home</Link>
+      <Button asChild size="lg" className="mt-8">
+        <Link href="/">See what is showing</Link>
       </Button>
     </div>
   );

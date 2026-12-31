@@ -1,20 +1,11 @@
+import Poster from "@/components/shared/movie/poster";
 import ButtonDeleteTicket from "@/components/shared/ticket/button-delete-ticket";
 import ButtonDownloadTicket from "@/components/shared/ticket/button-download-ticket";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { getAllBookedTicketsByUserId } from "@/lib/actions/ticket.actions";
 import { auth } from "@/lib/auth";
-import { ArrowLeft, Calendar, Clock, Ticket } from "lucide-react";
+import { formatPrice, formatShowDate } from "@/lib/utils";
 import { headers } from "next/headers";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import React from "react";
@@ -31,134 +22,70 @@ const MyOrders = async () => {
   const orders = await getAllBookedTicketsByUserId(session.user.id);
 
   return (
-    <div className="pt-20 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-4">
-            <Link href="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-4 h-4" />
-                Back to Home
-              </Button>
-            </Link>
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                My Tickets
-              </h1>
-              <p className="text-muted-foreground mt-2">
-                View and manage your movie ticket bookings
-              </p>
-            </div>
-          </div>
+    <div className="mx-auto max-w-[1080px] px-5 pb-24 pt-10 sm:px-8 lg:pt-16">
+      <h1 className="display text-6xl lg:text-8xl">My tickets</h1>
+
+      {orders.length === 0 ? (
+        <div className="mt-8 border-t pt-8">
+          <p className="text-muted-foreground">
+            {"You haven't booked anything yet."}
+          </p>
+          <Button asChild size="lg" className="mt-6">
+            <Link href="/#programme">Browse showtimes</Link>
+          </Button>
         </div>
+      ) : (
+        <ul className="mt-10 space-y-6">
+          {orders.map((order) => {
+            const seats: string[] = JSON.parse(order.seatNumber);
+            const { show } = order;
+            return (
+              <li
+                key={order.id}
+                className="paper ticket ticket-wide grid md:grid-cols-[minmax(0,1fr)_15rem] md:[--tear:15rem]"
+              >
+                <div className="flex gap-5 p-6 sm:gap-7">
+                  <Poster
+                    title={show.movie.title}
+                    posterUrl={show.movie.posterUrl}
+                    sizes="112px"
+                    decorative
+                    className="w-20 shrink-0 self-start rounded sm:w-28"
+                  />
+                  <div className="flex min-w-0 flex-col">
+                    <h2 className="display text-4xl lg:text-5xl">
+                      {show.movie.title}
+                    </h2>
+                    <p className="mt-3 font-medium">
+                      {formatShowDate(show.showDate)} at {show.showTime}
+                    </p>
+                    <p className="mt-1 text-sm">
+                      {seats.length === 1 ? "Seat" : "Seats"}{" "}
+                      <span className="font-semibold">{seats.join(", ")}</span>
+                    </p>
+                    <p className="mt-auto break-all pt-5 text-xs text-muted-foreground">
+                      Booked {formatShowDate(order.createdAt)}, ref {order.id}
+                    </p>
+                  </div>
+                </div>
 
-        {orders.length === 0 ? (
-          <Card className="text-center py-12">
-            <CardContent>
-              <Ticket className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No tickets found</h3>
-              <p className="text-muted-foreground mb-6">
-                {"You haven't booked any tickets yet. Start exploring movies!"}
-              </p>
-              <Link href="/">
-                <Button>Browse Movies</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-6">
-            {orders.map((order) => {
-              const totalAmount =
-                order.show.ticketPrice * JSON.parse(order.seatNumber).length;
-              return (
-                <Card
-                  key={order.id}
-                  className="overflow-hidden hover:shadow-glow transition-all duration-300"
-                >
-                  <CardHeader className="bg-gradient-subtle">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        <div>
-                          <CardTitle className="flex items-center space-x-2">
-                            <span>Ticket #{order.id}</span>
-                          </CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Booked on{" "}
-                            {new Date(order.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <ButtonDownloadTicket orderId={order.id} />
-                        <ButtonDeleteTicket orderId={order.id} />
-                      </div>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="p-6">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="flex space-x-4">
-                        <div className="w-20 h-28 relative">
-                          <Image
-                            src={order.show.movie?.posterUrl || ""}
-                            alt={order.show.movie?.title}
-                            className="w-full h-full object-cover rounded-lg shadow-card"
-                            fill
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-lg mb-2">
-                            {order.show.movie?.title}
-                          </h3>
-                          <div className="space-y-1 text-sm text-muted-foreground">
-                            <div className="flex items-center space-x-2">
-                              <Calendar className="w-4 h-4" />
-                              <span>
-                                {new Date(
-                                  order.show.showDate
-                                ).toLocaleDateString()}
-                              </span>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                              <Clock className="w-4 h-4" />
-                              <span>{order.show.showTime}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="font-semibold mb-3">Booking Details</h4>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead>Seats</TableHead>
-                              <TableHead>Total Amount</TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            <TableRow>
-                              <TableCell>
-                                <div className="flex flex-wrap gap-1">
-                                  {order.seatNumber}
-                                </div>
-                              </TableCell>
-                              <TableCell className="font-semibold">
-                                ${totalAmount.toFixed(2)}
-                              </TableCell>
-                            </TableRow>
-                          </TableBody>
-                        </Table>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                <div className="flex h-44 flex-col justify-between border-t-2 border-dashed p-6 md:h-auto md:border-l-2 md:border-t-0">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total</p>
+                    <p className="display text-5xl tabular-nums">
+                      {formatPrice(show.ticketPrice * seats.length)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2 md:mt-6 md:flex-col">
+                    <ButtonDownloadTicket orderId={order.id} />
+                    <ButtonDeleteTicket orderId={order.id} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 };
